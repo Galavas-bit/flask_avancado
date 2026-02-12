@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POKEDEX</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.css') }}">
+</head>
+<body>
+    {% with messages = get_flashed_messages() %}
+            {% if messages %} 
+                <ul id="messages" class="list-unstyled">
+                {% for message in messages %}
+                    <li class="alert alert-success">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+    <header>{{titulo}}</header>
+    <tr>
+
+        <td>Nome</td> 
+
+        <td>Numero Pokedex</td>
+
+        <td>Tipo 1</td>
+
+        <td>Tipo 2</td>
+
+    </tr>
+    
+    {%for poke in lista%}
+    <ul>
+        <ol>
+            {{poke.nome}}
+        </ol>
+        <ol>
+            {{poke.numero_pokedex}}
+        </ol>
+        <ol>
+            {{poke.tipo_1}}
+        </ol>
+        <ol>
+            {{poke.tipo_2}}
+        </ol>
+
+    </ul>
+    {% endfor %}
+
+</body>
+</html>
