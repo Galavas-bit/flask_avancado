@@ -18,11 +18,10 @@
         {% endwith %}
 
     <header>{{titulo}}</header>
-    <tr>
+    <table class="table table-striped table-responsive table-box">
+        <tr>
 
         <td>Nome</td> 
-
-        <td>Numero Pokedex</td>
 
         <td>Tipo 1</td>
 
@@ -30,23 +29,22 @@
 
     </tr>
     
-    {%for poke in lista%}
-    <ul>
-        <ol>
+    {%for poke in poken%}
+    <tr>
+        <td>
             {{poke.nome}}
-        </ol>
-        <ol>
-            {{poke.numero_pokedex}}
-        </ol>
-        <ol>
-            {{poke.tipo_1}}
-        </ol>
-        <ol>
-            {{poke.tipo_2}}
-        </ol>
+        </td>
+        <td>
+            {{poke.tipo1}}
+        </td>
+        <td>
+            {{poke.tipo2}}
+        </td>
 
-    </ul>
+    </tr>
     {% endfor %}
+    </table>
+    
 
 </body>
 </html>
