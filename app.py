@@ -1,79 +1,84 @@
 from flask import Flask, render_template, request, redirect, session, flash, url_for
+from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
 app.secret_key = 'snake'
 
+app.config['SQLALCHEMY_DATABASE_URI'] = \
+    '{SGBD}://{usuario}:{senha}@{servidor}/{database}'.format(
+        SGBD = 'mysql+mysqlconnector',
+        usuario = 'root',
+        senha = 'root',
+        servidor = 'localhost',
+        database = 'pokedex'
+    )   
 
-class Poke:
-    def __init__(self, nome, numero_pokedex, tipo_1, tipo_2):
-        self.nome = nome
-        self.numero_pokedex = numero_pokedex
-        self.tipo_1 = tipo_1
-        self.tipo_2 = tipo_2
-    
-inicial1 = Poke('Bulbassaur', '001', 'Grass', 'Poison')
-inicial2 = Poke('Charmander', '004', 'Fire', 'None')
-inicial3 = Poke('Squirtle', '007', 'Water', 'None')
-pokemons = [inicial1, inicial2, inicial3]
-    
-class Usuario:
-    def __init__(self, nome, nick, senha):
-        self.nome = nome
-        self.nick = nick
-        self.senha = senha
+db =  SQLAlchemy(app)
 
-usuario1 = Usuario('Gabriel', 'Galavas', '12345')
-usuario2 = Usuario('Eu' , 'Eumesmo' , 'eudenovo')
+class Pokemon(db.Model):
+    id = db.Column(db.Integer, primary_key = True, autoincrement = True)
+    nome = db.Column(db.String(50), nullable = False)
+    tipo1 = db.Column(db.String(40), nullable = False)
+    tipo2 = db.Column(db.String(40), nullable = False)
+
+    def __repr__(self):
+        return '<Name %r>' % self.name
     
-usuarios = { 
-        usuario1.nick: usuario1,
-        usuario2.nick : usuario2 
-        }
+class Usuarios(db.Model):
+    nick = db.Column(db.String(50), primary_key = True,) 
+    nome = db.Column(db.String(50), nullable = False)
+    senha = db.Column(db.String(100), nullable = False)
+
+    def __repr__(self):
+        return '<Name %r>' % self.name
 
 @app.route('/')
 def index():
-
-    return render_template('lista.html', titulo = 'Pokedex', lista = pokemons)
+    lista = Pokemon.query.order_by(Pokemon.id)
+    return render_template('lista.html', titulo = 'Pokedex', poken = lista)
 
 
 @app.route('/new')
 def novo():
     if 'usuario_logado' not in session or session['usuario_logado'] == None:
-        return redirect(url_for('login', proxima=url_for('new')))
+        return redirect(url_for('login', proxima=url_for('novo')))
     return render_template('form.html', titulo = 'Adicione um novo Pokemon')
 
 
 @app.route('/criar', methods=['POST',])
 def criar():
     nome = request.form['nome']
-    numero = request.form['numero']
     tipo1 = request.form['tipo1']
     tipo2 = request.form['tipo2']
-    pokemon = Poke(nome, numero, tipo1, tipo2)
-    pokemons.append(pokemon)
+    pokemon = Pokemon.query.filter_by(nome = nome).first()
+
+    if pokemon:
+        flash('Pokemon já existe!')
+        return redirect(url_for('index'))
+    
+    novo_pokemon = Pokemon(nome = nome, tipo1 = tipo1, tipo2 = tipo2)
+    db.session.add(novo_pokemon)
+    db.session.commit()
     return redirect(url_for('index'))
 
 
 @app.route('/login')
 def login():
     proxima = request.args.get('proxima')
-    return render_template('login.html', proxima = proxima)
-
-
+    return render_template('login.html', proxima = proxima if proxima != None else url_for('novo') )
 
 
 @app.route('/autenticar', methods=['POST',])
 def autenticar():
-    if request.form['usuario'] in usuarios:
-        usuario = usuarios[request.form['usuario']]
+    usuario = Usuarios.query.filter_by(nick = request.form['usuario']).first()
+    if usuario: 
         if request.form['senha'] == usuario.senha:
             session['usuario_logado'] = usuario.nick
             flash(session['usuario_logado'] + 'logado com sucesso!')
             proxima_pagina = request.form['proxima']
             return redirect(proxima_pagina)
-    else:
-        flash('Usuário não logado.')
-        return redirect(url_for('login'))
+    flash('Usuário não logado.')
+    return redirect(url_for('login'))
 
 
 @app.route('/logout')
