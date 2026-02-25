@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, session, flash, url_for
+from flask import render_template, request, redirect, session, flash, url_for
 from app import app, db
 from models import Pokemon, Usuarios
 
@@ -32,6 +32,38 @@ def criar():
     return redirect(url_for('index'))
 
 
+@app.route('/editar/<int:id>')
+def editar(id):
+    if 'usuario_logado' not in session or session['usuario_logado'] == None:
+        return redirect(url_for('login', proxima=url_for('editar')))
+    poki = Pokemon.query.filter_by(id=id).first()
+    return render_template('editar.html', titulo = 'Editando pokemon', poke=poki)
+
+
+
+@app.route('/atualizar', methods=['POST',])
+def atualizar():
+    poke = Pokemon.query.filter_by(id=request.form['id']).first()
+    poke.nome = request.form['nome']
+    poke.tipo1 = request.form['tipo1']
+    poke.tipo2 = request.form['tipo2']
+    db.session.add(poke)
+    db.session.commit()
+
+    return redirect(url_for('index'))
+
+
+@app.route('/deletar/<int:id>')
+def deletar(id):
+    if 'usuario_logado' not in session or session['usuario_logado'] == None:
+        return redirect(url_for('login', proxima=url_for('deletar')))
+    Pokemon.query.filter_by(id=id).delete()
+
+    db.session.commit()
+    flash('Pokemon deletado')
+    
+    return redirect(url_for('index'))
+
 @app.route('/login')
 def login():
     proxima = request.args.get('proxima')
@@ -53,6 +85,6 @@ def autenticar():
 
 @app.route('/logout')
 def logout():
-    session['usuario_logado'] = None
+    session['usuario_logado'] = None    
     flash('Logout efetuado com sucesso!')
     return redirect(url_for('index'))
