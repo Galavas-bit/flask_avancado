@@ -29,13 +29,17 @@ def criar():
     novo_pokemon = Pokemon(nome = nome, tipo1 = tipo1, tipo2 = tipo2)
     db.session.add(novo_pokemon)
     db.session.commit()
+
+    arquivo = request.files['arquivo']
+    arquivo.save(f'uploads/{novo_pokemon.filename}')
+
     return redirect(url_for('index'))
 
 
 @app.route('/editar/<int:id>')
 def editar(id):
     if 'usuario_logado' not in session or session['usuario_logado'] == None:
-        return redirect(url_for('login', proxima=url_for('editar')))
+        return redirect(url_for('login', proxima = url_for('editar' , id=id)))
     poki = Pokemon.query.filter_by(id=id).first()
     return render_template('editar.html', titulo = 'Editando pokemon', poke=poki)
 

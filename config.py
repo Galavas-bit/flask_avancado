@@ -1,5 +1,4 @@
-
-secret_key = 'snake'
+SECRET_KEY = 'snake'
 
 SQLALCHEMY_DATABASE_URI = \
     '{SGBD}://{usuario}:{senha}@{servidor}/{database}'.format(

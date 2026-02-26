@@ -18,14 +18,11 @@
             {% endif %}
         {% endwith %}
         <div>{{titulo}}</div>
-        <form action="{{url_for('criar')}}" method="post">
+        <form action="{{url_for('criar')}}" method="post" enctype="multipart/form-data">
+            <input type="file" name="arquivo" accept=".jpg">
             <div>
                 <h1>Nome do pokemon:</h1>
                 <input type="text" name="nome" id="nome">
-            </div>
-            <div>
-                <h1>Número na pokedex</h1>
-                <input type="text" name="numero" id="number">
             </div>
             <div>
                 <h1>Tipo 1</h1>
