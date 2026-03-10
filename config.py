@@ -1,3 +1,5 @@
+import os
+
 SECRET_KEY = 'snake'
 
 SQLALCHEMY_DATABASE_URI = \
@@ -8,3 +10,4 @@ SQLALCHEMY_DATABASE_URI = \
         servidor = 'localhost',
         database = 'pokedex'
     )   
+

@@ -19,20 +19,22 @@
         {% endwith %}
         <div>{{titulo}}</div>
         <form action="{{url_for('atualizar')}}" method="post">
-            <input type="hidden" name="id" value="{{ poke.id }}">
+            <input type="hidden" name="id" value="{{ id }}">
+            {{ form.csrf_token() }}
             <div>
-                <h1>Nome do pokemon:</h1>
-                <input type="text" name="nome" id="nome" value="{{ poke.nome }}">
+                {{ form.nome.label(class="form-label") }}
+                {{ form.nome(class="form-control") }}
             </div>
             <div>
-                <h1>Tipo 1</h1>
-                <input type="text" name="tipo1" id="tipo1" value="{{ poke.tipo1 }}">
+                {{ form.tipo1.label(class="form-label") }}
+                {{ form.tipo1(class="form-control") }}
             </div>
             <div>
-                <h1>Tipo 2</h1>
-                <input type="text" name="tipo2" id="tipo2" value="{{ poke.tipo2 }}">
+                {{ form.tipo2.label(class="form-label") }}
+                {{ form.tipo2(class="form-control") }}
             </div>
-            <button type="submit">Registrar</button>
+                {{ form.registrar(class="btn-primary    ") }}
+            <a href="{{ url_for('index') }}" class="btn btn-danger">Voltar</a>
         </form>
     </div>
     

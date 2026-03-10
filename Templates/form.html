@@ -19,20 +19,35 @@
         {% endwith %}
         <div>{{titulo}}</div>
         <form action="{{url_for('criar')}}" method="post" enctype="multipart/form-data">
+            
+            <figure>
+                <img src="" alt="">
+                <figcaption>
+                    <label for="">
+                        Mudar capa
+                        <input type="file" name="arquivo" accept=".jpg">
+                    </label>
+                </figcaption>
+            </figure>
+
             <input type="file" name="arquivo" accept=".jpg">
+            {{ form.csrf_token() }}
             <div>
-                <h1>Nome do pokemon:</h1>
-                <input type="text" name="nome" id="nome">
+                {{ form.nome.label(class="form-label") }}
+                {{ form.nome(class="form-control") }}
             </div>
             <div>
-                <h1>Tipo 1</h1>
-                <input type="text" name="tipo1" id="type1">
+                {{ form.tipo1.label(class="form-label") }}
+                {{ form.tipo1(class="form-control") }}
             </div>
             <div>
-                <h1>Tipo 2</h1>
-                <input type="text" name="tipo2" id="type2">
+                {{ form.tipo2.label(class="form-label") }}
+                {{ form.tipo2(class="form-control") }}
             </div>
-            <button type="submit">Registrar</button>
+            <div>
+                {{ form.registrar(class="btn-primary    ") }}       
+            </div>
+            <a href="{{ url_for('index') }}" class="btn btn-danger">Voltar</a>  
         </form>
     </div>
     

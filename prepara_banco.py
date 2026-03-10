@@ -1,5 +1,6 @@
 import mysql.connector
 from mysql.connector import errorcode
+from flask_bcrypt import generate_password_hash
 
 
 print("Conectando...")
@@ -59,8 +60,8 @@ for tabela_nome in TABLES:
 # inserindo usuarios
 usuario_sql = 'INSERT INTO usuarios (nome, nick, senha) VALUES (%s, %s, %s)'
 usuarios = [
-      ("Gabriel", "Galavas", "12345"),
-      ("Eu", "Eumesmo", "eudenovo"),
+      ("Gabriel", "Galavas", generate_password_hash("12345").decode('utf-8')),
+      ("Eu", "Eumesmo", generate_password_hash("eudenovo").decode('utf-8')),
 ]
 cursor.executemany(usuario_sql, usuarios)
 
